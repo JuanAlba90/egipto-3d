@@ -2,8 +2,11 @@
 
 Experiencia web 3D independiente para explorar el Antiguo Egipto.
 
-## Prototipo inicial
-- Escenario procedural de la meseta de Guiza con pirámides, Esfinge, calzada, columnas, palmeras y desierto.
+## Escenario 3D de Guiza
+- Pirámides cargadas desde un modelo GLB de escala real aproximada, con geometría de hiladas.
+- Esfinge basada en un escaneo 3D publicado por Scan the World en Zenodo.
+- Terreno con relieve suave, textura de arena generada localmente, rocas irregulares, calzada, columnas y palmeras.
+- Los modelos GLB se cargan de forma asíncrona; si un origen externo no está disponible, se activa una geometría de respaldo para las pirámides y la Esfinge.
 - Movimiento en primera persona con teclado/ratón y controles táctiles.
 - Selector de once etapas históricas, tres modalidades y calidad gráfica configurable.
 - Integración inicial con WebXR para navegadores y dispositivos VR compatibles.
@@ -27,3 +30,9 @@ GitHub Actions despliega automáticamente la rama `main` en GitHub Pages. La pri
 - VR: botón WebXR; requiere HTTPS, navegador compatible y visor.
 
 GitHub Pages es hosting estático; multijugador o persistencia requerirían backend externo.
+
+## Créditos y licencias de modelos
+- **Great Pyramid of Giza (approximate model)** — Innerscene, modelo GLB, licencia CC0. https://www.innerscene.com/tools/library/3d-parts/great-pyramid-of-giza-approximate-model-70691d09
+- **The Great Sphinx of Giza, Egypt** — Scan the World, publicado en Zenodo, licencia Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0). https://zenodo.org/records/21647117
+
+El modelo de la Esfinge requiere atribución, uso no comercial y distribución de las adaptaciones bajo la misma licencia. No retirar estos créditos.
