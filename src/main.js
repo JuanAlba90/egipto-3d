@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 import { VRButton } from 'three/addons/webxr/VRButton.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const $=s=>document.querySelector(s), canvas=$('#world');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
@@ -10,18 +11,31 @@ const scene=new THREE.Scene();scene.background=new THREE.Color(0xd5a66f);scene.f
 const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,2200);camera.position.set(0,2,34);
 const pointer=new PointerLockControls(camera,renderer.domElement);scene.add(camera);
 const quality={low:[1,false,900],medium:[1.25,true,1300],high:[1.6,true,1800],ultra:[2,true,2200]};
+const gltfLoader=new GLTFLoader();
+const assetStatus={pyramid:false,sphinx:false};
+function loadGLB(url,onReady,onError){gltfLoader.load(url,g=>onReady(g.scene),undefined,e=>{console.warn('No se pudo cargar el modelo 3D:',url,e);onError?.(e);});}
+function fitModel(object,targetSize){const bounds=new THREE.Box3().setFromObject(object),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());const factor=targetSize/Math.max(size.x,size.y,size.z);object.scale.setScalar(factor);object.position.set(-center.x*factor,-bounds.min.y*factor,-center.z*factor);object.traverse(n=>{if(n.isMesh){n.castShadow=true;n.receiveShadow=true;if(n.material){n.material.side=THREE.DoubleSide;n.material.needsUpdate=true;}}});return object;}
 function setQuality(v){const q=quality[v==='auto'?(innerWidth<700?'medium':'high'):v]||quality.high;renderer.setPixelRatio(Math.min(devicePixelRatio,q[0]));renderer.shadowMap.enabled=q[1];renderer.shadowMap.type=THREE.PCFSoftShadowMap;camera.far=q[2];camera.updateProjectionMatrix();}
 const hemi=new THREE.HemisphereLight(0xffe2b8,0x806044,2.1);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffd49a,3);sun.position.set(-180,240,100);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-220,right:220,top:220,bottom:-220,near:1,far:600});sun.shadow.bias=-.00015;scene.add(sun);
 const mats={sand:new THREE.MeshStandardMaterial({color:0xc9a16d,roughness:1}),stone:new THREE.MeshStandardMaterial({color:0xd9bd91,roughness:.92}),pale:new THREE.MeshStandardMaterial({color:0xe4cca5,roughness:.9}),worn:new THREE.MeshStandardMaterial({color:0xb99a70,roughness:1}),dark:new THREE.MeshStandardMaterial({color:0x51402e,roughness:1}),palm:new THREE.MeshStandardMaterial({color:0x56633b,roughness:1})};
 function add(mesh,x,y,z){mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);return mesh;}
 function block(x,y,z,w,h,d,mat=mats.stone){return add(new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat),x,y,z);}
-const ground=add(new THREE.Mesh(new THREE.PlaneGeometry(2200,2200),mats.sand),0,-.16,0);ground.rotation.x=-Math.PI/2;ground.castShadow=false;
+// Textura multiescala de arena creada localmente para evitar una superficie plana.
+const sandCanvas=document.createElement('canvas');sandCanvas.width=sandCanvas.height=1024;
+const sandCtx=sandCanvas.getContext('2d'),sandPixels=sandCtx.createImageData(1024,1024);
+let sandSeed=98173;const sandRand=()=>{sandSeed=(sandSeed*1664525+1013904223)>>>0;return sandSeed/4294967296;};
+const sandNoise=new Float32Array(1024*1024);for(let i=0;i<sandNoise.length;i++)sandNoise[i]=sandRand();
+for(let y=0;y<1024;y++)for(let x=0;x<1024;x++){const i=(y*1024+x)*4,n=sandNoise[y*1024+x],grain=(sandRand()-.5)*17,wave=Math.sin(y*.045+Math.sin(x*.018)*2)*3,v=Math.max(0,Math.min(255,190+(n-.5)*32+grain+wave));sandPixels.data[i]=v;sandPixels.data[i+1]=Math.max(0,v-27);sandPixels.data[i+2]=Math.max(0,v-61);sandPixels.data[i+3]=255;}
+sandCtx.putImageData(sandPixels,0,0);const sandTexture=new THREE.CanvasTexture(sandCanvas);sandTexture.colorSpace=THREE.SRGBColorSpace;sandTexture.wrapS=sandTexture.wrapT=THREE.RepeatWrapping;sandTexture.repeat.set(28,28);sandTexture.anisotropy=renderer.capabilities.getMaxAnisotropy();
+mats.sand.map=sandTexture;mats.sand.color.set(0xffffff);mats.sand.needsUpdate=true;
+const ground=add(new THREE.Mesh(new THREE.PlaneGeometry(2200,2200,1,1),mats.sand),0,-.16,0);ground.rotation.x=-Math.PI/2;ground.castShadow=false;
 function pyramid(x,z,r,h){const g=new THREE.ConeGeometry(r,h,4,1);g.rotateY(Math.PI/4);add(new THREE.Mesh(g,mats.stone),x,h/2-.05,z);block(x,.12,z,r*1.48,.5,r*1.48,mats.worn);for(let i=1;i<=7;i++){const t=i/8,rr=r*(1-t)*1.025;const c=new THREE.Mesh(new THREE.CylinderGeometry(rr,rr,.13,4),mats.worn);c.rotation.y=Math.PI/4;add(c,x,h*t,z);}}
 pyramid(0,-122,48,78);pyramid(-82,-151,30,51);pyramid(78,-160,25,43);pyramid(-151,-211,14,25);pyramid(145,-222,12,22);
 // Esfinge: cuerpo de león, cabeza humana y nemes.
 function sphinx(x,z){const body=add(new THREE.Mesh(new THREE.SphereGeometry(1,32,20),mats.worn),x,2.3,z);body.scale.set(3.2,1.35,7.2);const chest=add(new THREE.Mesh(new THREE.SphereGeometry(1,24,16),mats.stone),x,2.3,z-5.1);chest.scale.set(2.2,1.35,2.1);block(x,5.1,z-6.1,2.1,3.2,2,mats.pale);const hood=add(new THREE.Mesh(new THREE.SphereGeometry(1,24,18),mats.pale),x,5.8,z-6);hood.scale.set(2,2.15,1.65);for(const side of [-1,1]){const flap=block(x+side*1.65,4.35,z-5.8,.72,2.6,1.3,mats.worn);flap.rotation.z=side*-.12;for(let i=0;i<4;i++)block(x+side*1.68,4+i*.35,z-5.05,.78,.07,.08,mats.dark);}block(x,4.15,z-7.15,.42,.18,.12,mats.dark);block(x,2.1,z+2.5,1.5,.65,4.4,mats.worn);}
-sphinx(27,-54);
+// Escaneo 3D de la Esfinge (Scan the World, Zenodo).
+loadGLB('https://zenodo.org/records/21647117/files/c7bd7d399e8b7d94b6cb879da880a40e.glb?download=1',model=>{fitModel(model,15);model.position.x+=27;model.position.z-=54;model.rotation.y=Math.PI;scene.add(model);assetStatus.sphinx=true;},()=>sphinx(27,-54));
 for(let i=0;i<18;i++)block(-5,.08,-12-i*4,11,.16,2.5,mats.worn);
 for(const side of [-1,1])for(let i=0;i<7;i++){const z=-18-i*5;block(side*13,1.8,z,1.5,3.6,1.5,mats.pale);block(side*13,3.75,z,2.1,.35,2.1,mats.worn);block(side*13,.25,z,2,.5,2,mats.worn);}
 for(let i=0;i<24;i++){const x=(i%2?1:-1)*(180+(i%6)*48),z=-260-i*37;add(new THREE.Mesh(new THREE.ConeGeometry(35+(i%4)*12,35+(i%5)*15,5),mats.worn),x,12,z);}
