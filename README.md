@@ -6,7 +6,8 @@ Experiencia web 3D independiente para explorar el Antiguo Egipto.
 - Pirámides cargadas desde un modelo GLB de escala real aproximada, con geometría de hiladas.
 - Esfinge basada en un escaneo 3D publicado por Scan the World en Zenodo.
 - Terreno con relieve suave, textura de arena generada localmente, rocas irregulares, calzada, columnas y palmeras.
-- Los modelos GLB se cargan de forma asíncrona; si un origen externo no está disponible, se activa una geometría de respaldo para las pirámides y la Esfinge.
+- Los modelos GLB se descargan durante la publicación y se sirven desde el propio sitio; no se solicitan a servidores externos cuando se abre la experiencia.
+- La publicación valida que ambos archivos sean GLB reales y tengan un tamaño mínimo. Si una descarga falla, la publicación se detiene en vez de mostrar sustitutos geométricos.
 - Movimiento en primera persona con teclado/ratón y controles táctiles.
 - Selector de once etapas históricas, tres modalidades y calidad gráfica configurable.
 - Integración inicial con WebXR para navegadores y dispositivos VR compatibles.
@@ -36,3 +37,5 @@ GitHub Pages es hosting estático; multijugador o persistencia requerirían back
 - **The Great Sphinx of Giza, Egypt** — Scan the World, publicado en Zenodo, licencia Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0). https://zenodo.org/records/21647117
 
 El modelo de la Esfinge requiere atribución, uso no comercial y distribución de las adaptaciones bajo la misma licencia. No retirar estos créditos.
+
+Los dos modelos se descargan y validan en GitHub Actions, y se publican dentro de `assets/` para evitar errores CORS o caídas de los servidores de origen durante la visita.
