@@ -45,7 +45,9 @@ pointer.addEventListener('lock',()=>$('#controls').classList.add('hidden'));
 const vrButton=VRButton.createButton(renderer);vrButton.classList.add('glass','vr-native');vrButton.textContent='◈ ENTRAR EN VR';$('#vr').replaceWith(vrButton);
 const keys={};window.addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();});window.addEventListener('keyup',e=>keys[e.code]=false);window.addEventListener('blur',()=>Object.keys(keys).forEach(k=>keys[k]=false));
 const touchMove={forward:false,back:false,left:false,right:false};
-document.querySelectorAll('[data-move]').forEach(btn=>{const key=btn.dataset.move;const down=e=>{e.preventDefault();touchMove[key]=true;};const up=e=>{e.preventDefault();touchMove[key]=false;};btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);btn.addEventListener('pointerleave',up);btn.addEventListener('pointercancel',up);});
+// Evita que Android abra el menú contextual al mantener pulsados los controles táctiles.
+for(const el of [canvas,$('.mobile-pad'),$('#look-zone')])el?.addEventListener('contextmenu',e=>e.preventDefault());
+document.querySelectorAll('[data-move]').forEach(btn=>{btn.addEventListener('contextmenu',e=>e.preventDefault());const key=btn.dataset.move;const down=e=>{e.preventDefault();touchMove[key]=true;};const up=e=>{e.preventDefault();touchMove[key]=false;};btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);btn.addEventListener('pointerleave',up);btn.addEventListener('pointercancel',up);});
 let touchX=0,touchY=0,touching=false;
 $('#look-zone').addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;touching=true;touchX=e.clientX;touchY=e.clientY;$('#look-zone').setPointerCapture(e.pointerId);});
 $('#look-zone').addEventListener('pointermove',e=>{if(!touching)return;const dx=e.clientX-touchX,dy=e.clientY-touchY;touchX=e.clientX;touchY=e.clientY;camera.rotation.order='YXZ';camera.rotation.y-=dx*.004;camera.rotation.x=Math.max(-1.35,Math.min(1.35,camera.rotation.x-dy*.004));});
