@@ -1,0 +1,58 @@
+import * as THREE from 'three';
+import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
+import { VRButton } from 'three/addons/webxr/VRButton.js';
+
+const $=s=>document.querySelector(s), canvas=$('#world');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+renderer.xr.enabled=true;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+renderer.setSize(innerWidth,innerHeight);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xd5a66f);scene.fog=new THREE.FogExp2(0xd5a66f,.0015);
+const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,2200);camera.position.set(0,2,34);
+const pointer=new PointerLockControls(camera,renderer.domElement);scene.add(camera);
+const quality={low:[1,false,900],medium:[1.25,true,1300],high:[1.6,true,1800],ultra:[2,true,2200]};
+function setQuality(v){const q=quality[v==='auto'?(innerWidth<700?'medium':'high'):v]||quality.high;renderer.setPixelRatio(Math.min(devicePixelRatio,q[0]));renderer.shadowMap.enabled=q[1];renderer.shadowMap.type=THREE.PCFSoftShadowMap;camera.far=q[2];camera.updateProjectionMatrix();}
+const hemi=new THREE.HemisphereLight(0xffe2b8,0x806044,2.1);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffd49a,3);sun.position.set(-180,240,100);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-220,right:220,top:220,bottom:-220,near:1,far:600});sun.shadow.bias=-.00015;scene.add(sun);
+const mats={sand:new THREE.MeshStandardMaterial({color:0xc9a16d,roughness:1}),stone:new THREE.MeshStandardMaterial({color:0xd9bd91,roughness:.92}),pale:new THREE.MeshStandardMaterial({color:0xe4cca5,roughness:.9}),worn:new THREE.MeshStandardMaterial({color:0xb99a70,roughness:1}),dark:new THREE.MeshStandardMaterial({color:0x51402e,roughness:1}),palm:new THREE.MeshStandardMaterial({color:0x56633b,roughness:1})};
+function add(mesh,x,y,z){mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);return mesh;}
+function block(x,y,z,w,h,d,mat=mats.stone){return add(new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat),x,y,z);}
+const ground=add(new THREE.Mesh(new THREE.PlaneGeometry(2200,2200),mats.sand),0,-.16,0);ground.rotation.x=-Math.PI/2;ground.castShadow=false;
+function pyramid(x,z,r,h){const g=new THREE.ConeGeometry(r,h,4,1);g.rotateY(Math.PI/4);add(new THREE.Mesh(g,mats.stone),x,h/2-.05,z);block(x,.12,z,r*1.48,.5,r*1.48,mats.worn);for(let i=1;i<=7;i++){const t=i/8,rr=r*(1-t)*1.025;const c=new THREE.Mesh(new THREE.CylinderGeometry(rr,rr,.13,4),mats.worn);c.rotation.y=Math.PI/4;add(c,x,h*t,z);}}
+pyramid(0,-122,48,78);pyramid(-82,-151,30,51);pyramid(78,-160,25,43);pyramid(-151,-211,14,25);pyramid(145,-222,12,22);
+// Esfinge: cuerpo de león, cabeza humana y nemes.
+function sphinx(x,z){const body=add(new THREE.Mesh(new THREE.SphereGeometry(1,32,20),mats.worn),x,2.3,z);body.scale.set(3.2,1.35,7.2);const chest=add(new THREE.Mesh(new THREE.SphereGeometry(1,24,16),mats.stone),x,2.3,z-5.1);chest.scale.set(2.2,1.35,2.1);block(x,5.1,z-6.1,2.1,3.2,2,mats.pale);const hood=add(new THREE.Mesh(new THREE.SphereGeometry(1,24,18),mats.pale),x,5.8,z-6);hood.scale.set(2,2.15,1.65);for(const side of [-1,1]){const flap=block(x+side*1.65,4.35,z-5.8,.72,2.6,1.3,mats.worn);flap.rotation.z=side*-.12;for(let i=0;i<4;i++)block(x+side*1.68,4+i*.35,z-5.05,.78,.07,.08,mats.dark);}block(x,4.15,z-7.15,.42,.18,.12,mats.dark);block(x,2.1,z+2.5,1.5,.65,4.4,mats.worn);}
+sphinx(27,-54);
+for(let i=0;i<18;i++)block(-5,.08,-12-i*4,11,.16,2.5,mats.worn);
+for(const side of [-1,1])for(let i=0;i<7;i++){const z=-18-i*5;block(side*13,1.8,z,1.5,3.6,1.5,mats.pale);block(side*13,3.75,z,2.1,.35,2.1,mats.worn);block(side*13,.25,z,2,.5,2,mats.worn);}
+for(let i=0;i<24;i++){const x=(i%2?1:-1)*(180+(i%6)*48),z=-260-i*37;add(new THREE.Mesh(new THREE.ConeGeometry(35+(i%4)*12,35+(i%5)*15,5),mats.worn),x,12,z);}
+function palm(x,z,h=8){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.28,.48,h,8),mats.worn);add(trunk,x,h/2,z);for(let i=0;i<9;i++){const a=i*Math.PI*2/9,fx=x+Math.cos(a)*h*.28,fz=z+Math.sin(a)*h*.28;const frond=new THREE.Mesh(new THREE.ConeGeometry(.42,h*.52,5),mats.palm);frond.rotation.z=Math.PI/2;frond.rotation.y=a;add(frond,fx,h*.92+Math.sin(a)*.35,fz);}}
+for(const p of [[-34,18,8],[-43,27,7],[49,22,9],[57,30,7],[-58,4,6]])palm(...p);
+let seed=7351;const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+for(let i=0;i<190;i++){const x=(random()-.5)*420,z=(random()-.5)*420;if(Math.abs(x)<8&&z>-35)continue;const s=.25+random()*1.25;const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0),random()>.5?mats.worn:mats.stone);rock.rotation.set(random(),random()*3,random());add(rock,x,s*.55,z);}
+const sunDisc=add(new THREE.Mesh(new THREE.SphereGeometry(9,24,16),new THREE.MeshBasicMaterial({color:0xffe0a1})),-250,145,-560);sunDisc.castShadow=false;sunDisc.receiveShadow=false;
+
+const eraNames={predynastic:'PERÍODO PREDINÁSTICO',early:'PERÍODO TINITA',old:'IMPERIO ANTIGUO',first:'PRIMER PERÍODO INTERMEDIO',middle:'IMPERIO MEDIO',second:'SEGUNDO PERÍODO INTERMEDIO',new:'IMPERIO NUEVO',third:'TERCER PERÍODO INTERMEDIO',late:'PERÍODO TARDÍO',ptolemaic:'PERÍODO PTOLEMAICO',roman:'EGIPTO ROMANO'};
+const eraNotes={predynastic:'Antes de los faraones: comunidades agrícolas y los primeros centros de poder del valle del Nilo.',early:'La unificación del Alto y Bajo Egipto dio comienzo a la primera etapa dinástica.',old:'La época de las grandes pirámides. Guiza fue una necrópolis real de la IV dinastía.',first:'Una etapa de fragmentación política y transformación regional.',middle:'Reunificación del país, expansión administrativa y florecimiento artístico.',second:'Dinastías rivales y presencia de gobernantes hicsos en el delta oriental.',new:'La gran era imperial: templos monumentales, expediciones y faraones poderosos.',third:'Fragmentación del poder y nuevas dinastías en el valle del Nilo.',late:'Renovación cultural y sucesivas dinastías locales y extranjeras.',ptolemaic:'Egipto bajo la dinastía de los Ptolomeos, con capital en Alejandría.',roman:'Egipto se convirtió en una provincia del Imperio romano.'};
+let activeMode='explore',activeEra='old';
+function updateEra(){activeEra=$('#era').value;$('#period').textContent=eraNames[activeEra];if(activeMode==='guided')$('#objective').textContent=eraNotes[activeEra];}
+function updateMode(){activeMode=$('#mode').value;const messages={explore:'Explora a tu ritmo. Acércate a la Esfinge y a las pirámides para observar sus detalles.',guided:eraNotes[activeEra],adventure:'Misión: encuentra los tres hitos de la meseta — la Gran Pirámide, la Esfinge y el templo.'};$('#objective').textContent=messages[activeMode];}
+$('#era').addEventListener('change',updateEra);$('#mode').addEventListener('change',updateMode);$('#quality').addEventListener('change',e=>setQuality(e.target.value));setQuality($('#quality').value);
+$('#start').addEventListener('click',()=>{$('#welcome').classList.add('hidden');$('#hud').classList.remove('hidden');updateEra();updateMode();if(innerWidth>700)pointer.lock();});
+$('#menu').addEventListener('click',()=>{$('#welcome').classList.remove('hidden');$('#hud').classList.add('hidden');pointer.unlock();});
+$('#help').addEventListener('click',()=>$('#controls').classList.toggle('hidden'));
+renderer.domElement.addEventListener('click',()=>{if($('#welcome').classList.contains('hidden')&&innerWidth>700&&!pointer.isLocked&&!renderer.xr.isPresenting)pointer.lock();});
+pointer.addEventListener('lock',()=>$('#controls').classList.add('hidden'));
+const vrButton=VRButton.createButton(renderer);vrButton.classList.add('glass','vr-native');vrButton.textContent='◈ ENTRAR EN VR';$('#vr').replaceWith(vrButton);
+const keys={};window.addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();});window.addEventListener('keyup',e=>keys[e.code]=false);window.addEventListener('blur',()=>Object.keys(keys).forEach(k=>keys[k]=false));
+const touchMove={forward:false,back:false,left:false,right:false};
+document.querySelectorAll('[data-move]').forEach(btn=>{const key=btn.dataset.move;const down=e=>{e.preventDefault();touchMove[key]=true;};const up=e=>{e.preventDefault();touchMove[key]=false;};btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);btn.addEventListener('pointerleave',up);btn.addEventListener('pointercancel',up);});
+let touchX=0,touchY=0,touching=false;
+$('#look-zone').addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;touching=true;touchX=e.clientX;touchY=e.clientY;$('#look-zone').setPointerCapture(e.pointerId);});
+$('#look-zone').addEventListener('pointermove',e=>{if(!touching)return;const dx=e.clientX-touchX,dy=e.clientY-touchY;touchX=e.clientX;touchY=e.clientY;camera.rotation.order='YXZ';camera.rotation.y-=dx*.004;camera.rotation.x=Math.max(-1.35,Math.min(1.35,camera.rotation.x-dy*.004));});
+$('#look-zone').addEventListener('pointerup',()=>touching=false);$('#look-zone').addEventListener('pointercancel',()=>touching=false);
+const clock=new THREE.Clock(),direction=new THREE.Vector3(),forward=new THREE.Vector3(),right=new THREE.Vector3();
+function move(dt){const speed=(keys.ShiftLeft||keys.ShiftRight?19:9)*dt;const f=keys.KeyW||keys.ArrowUp||touchMove.forward?1:0,b=keys.KeyS||keys.ArrowDown||touchMove.back?1:0,l=keys.KeyA||keys.ArrowLeft||touchMove.left?1:0,r=keys.KeyD||keys.ArrowRight||touchMove.right?1:0;if(!(f||b||l||r))return;camera.getWorldDirection(forward);forward.y=0;forward.normalize();right.crossVectors(forward,camera.up).normalize();direction.set(0,0,0).addScaledVector(forward,f-b).addScaledVector(right,r-l).normalize();camera.position.addScaledVector(direction,speed);camera.position.y=2;camera.position.x=THREE.MathUtils.clamp(camera.position.x,-260,260);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-330,110);}
+function animate(){const dt=Math.min(clock.getDelta(),.05);if(!renderer.xr.isPresenting)move(dt);const ds=camera.position.distanceTo(new THREE.Vector3(27,2,-54)),dp=camera.position.distanceTo(new THREE.Vector3(0,2,-122));if(activeMode==='adventure'){const count=(ds<18?1:0)+(dp<24?1:0)+(camera.position.z< -95?1:0);$('#objective').textContent=count>=3?'Misión completada: has explorado los tres hitos de Guiza.':'Misión: descubre los tres hitos de la meseta · '+count+'/3';}else if(activeMode==='explore')$('#place').textContent=ds<22?'LA GRAN ESFINGE':dp<50?'LAS GRANDES PIRÁMIDES':'MESETA DE GUIZA';renderer.render(scene,camera);}
+renderer.setAnimationLoop(animate);
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);setQuality($('#quality').value);});
+$('#support').textContent='La realidad virtual requiere navegador compatible con WebXR, dispositivo VR y conexión HTTPS.';
