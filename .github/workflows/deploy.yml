@@ -19,6 +19,24 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Download and validate 3D assets
+        run: |
+          mkdir -p assets
+          curl --fail --location --retry 3 --retry-all-errors --connect-timeout 20 --max-time 180 \\
+            'https://www.innerscene.com/api/library/great-pyramid-of-giza-approximate-model-70691d09/download' \\
+            --output assets/great-pyramid.glb
+          curl --fail --location --retry 3 --retry-all-errors --connect-timeout 20 --max-time 180 \\
+            'https://zenodo.org/records/21647117/files/c7bd7d399e8b7d94b6cb879da880a40e.glb?download=1' \\
+            --output assets/great-sphinx.glb
+          python - <<'PY'
+          from pathlib import Path
+          for name in ('great-pyramid.glb', 'great-sphinx.glb'):
+              path = Path('assets') / name
+              data = path.read_bytes()
+              if len(data) < 100_000 or data[:4] != b'glTF':
+                  raise SystemExit(f'Invalid GLB asset: {name} ({len(data)} bytes)')
+              print(f'Validated {name}: {len(data):,} bytes')
+          PY
       - name: Validate JavaScript syntax
         run: node --input-type=module --check < src/main.js
       - name: Configure Pages
