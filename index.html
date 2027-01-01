@@ -28,8 +28,17 @@
 </section>
 <div id="hud" class="hud hidden">
  <div class="location"><span class="live-dot"></span><span id="place">MESSETA DE GUIZA</span><small id="period">IMPERIO ANTIGUO</small></div>
- <div class="hud-actions"><button id="vr" class="glass">◈ REALIDAD VIRTUAL</button><button id="help" class="glass">AYUDA</button><button id="menu" class="glass">MENÚ</button></div>
- <div id="objective" class="objective"></div><div id="controls" class="controls hidden">WASD · Moverse<br>Ratón · Mirar alrededor<br>Mayús · Correr<br>ESC · Liberar cursor</div>
+ <div class="hud-actions"><button id="destinations" class="glass">LUGARES</button><button id="vr" class="glass">◈ REALIDAD VIRTUAL</button><button id="help" class="glass">AYUDA</button><button id="menu" class="glass">MENÚ</button></div>
+ <div id="destination-panel" class="destination-panel hidden">
+  <label for="destination-select">IR DIRECTAMENTE A</label>
+  <select id="destination-select">
+   <option value="giza">Gran Pirámide de Guiza</option>
+   <option value="sphinx">Gran Esfinge de Guiza</option>
+   <option value="karnak">Columna del templo de Karnak · Luxor</option>
+   <option value="abu">Templo de Abu Simbel · Nubia</option>
+  </select>
+  <button id="destination-go" class="glass">VIAJAR AL LUGAR</button>
+ </div><div id="objective" class="objective"></div><div id="controls" class="controls hidden">WASD · Moverse<br>Ratón · Mirar alrededor<br>Mayús · Correr<br>ESC · Liberar cursor</div>
  <div id="mobile-pad" class="mobile-pad"><button data-move="forward">▲</button><div><button data-move="left">◀</button><button data-move="back">▼</button><button data-move="right">▶</button></div></div>
  <div id="look-zone" class="look-zone"></div>
 </div>
