@@ -6,3 +6,9 @@
 
 /* Los controles de movimiento son superficies de juego, no texto seleccionable. */
 .mobile-pad,.mobile-pad * ,#world,#look-zone{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}
+
+.destination-panel{position:absolute;top:66px;right:22px;width:min(310px,calc(100vw - 28px));padding:14px;background:#17130ff0;border:1px solid #d6c5a366;backdrop-filter:blur(12px);pointer-events:auto;display:grid;gap:10px}
+.destination-panel label{font-size:9px;letter-spacing:.18em;color:var(--gold);font-weight:700}
+.destination-panel select{width:100%;height:auto;min-height:44px}
+.destination-panel button{min-height:42px}
+@media(max-width:700px){.hud-actions{top:12px;bottom:auto;left:auto;right:10px;width:calc(100% - 130px);gap:4px}.hud-actions .glass{padding:10px 3px;font-size:7px}.destination-panel{top:56px;right:10px}.objective{bottom:67px}}
