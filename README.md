@@ -3,7 +3,7 @@
 Experiencia web 3D independiente para explorar el Antiguo Egipto.
 
 ## Escenario 3D de Guiza
-- Pirámides cargadas desde un modelo GLB de escala real aproximada, con geometría de hiladas.
+- Pirámides cargadas desde un modelo GLB de arenisca con texturas PBR 2K, hiladas, cima erosionada y entrada norte; sin carteles ni marcas.
 - Esfinge basada en un escaneo 3D publicado por Scan the World en Zenodo.
 - Terreno con relieve suave, textura de arena generada localmente, rocas irregulares, calzada, columnas y palmeras.
 - Los modelos GLB se descargan durante la publicación y se sirven desde el propio sitio; no se solicitan a servidores externos cuando se abre la experiencia.
@@ -33,7 +33,7 @@ GitHub Actions despliega automáticamente la rama `main` en GitHub Pages. La pri
 GitHub Pages es hosting estático; multijugador o persistencia requerirían backend externo.
 
 ## Créditos y licencias de modelos
-- **Great Pyramid of Giza (approximate model)** — Innerscene, modelo GLB, licencia CC0. https://www.innerscene.com/tools/library/3d-parts/great-pyramid-of-giza-approximate-model-70691d09
+- **Egyptian Pyramid** — Grab3D, modelo GLB con texturas PBR 2K, licencia CC0 1.0. https://grab3d.com/es/models/buildings/egyptian-pyramid/
 - **The Great Sphinx of Giza, Egypt** — Scan the World, publicado en Zenodo, licencia Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0). https://zenodo.org/records/21647117
 
 El modelo de la Esfinge requiere atribución, uso no comercial y distribución de las adaptaciones bajo la misma licencia. No retirar estos créditos.
