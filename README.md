@@ -6,7 +6,7 @@ Experiencia web 3D independiente para explorar el Antiguo Egipto.
 - Pirámides cargadas desde un modelo GLB de arenisca con texturas PBR 2K, hiladas, cima erosionada y entrada norte; sin carteles ni marcas.
 - Esfinge basada en un escaneo 3D publicado por Scan the World en Zenodo.
 - Columna de Karnak basada en fotogrametría, y modelo 3D de Abu Simbel procedentes de Zenodo.
-- Escenario ampliado de Guiza: tres pirámides principales a escala aproximada, campos de mastabas, templos funerarios y del valle, recinto de la Esfinge, calzadas procesionales, cantera y poblado de adobe.
+- Escenario ampliado de Guiza: tres escaneos fotogramétricos independientes para Keops, Kefrén y Micerino; campos de mastabas, templos funerarios y del valle, recinto de la Esfinge, calzadas procesionales, cantera y poblado de adobe.
 - Texturas procedurales de arena y sillería, relieve del terreno, rocas instanciadas, iluminación atmosférica y sombras dimensionadas para el conjunto.
 - Las coordenadas de las pirámides principales se han distribuido según sus posiciones geográficas publicadas. Los templos, mastabas, cantera y poblado son reconstrucciones ambientales interpretativas; no equivalen a escaneos ni a un levantamiento arqueológico exacto.
 - Los modelos GLB se descargan durante la publicación y se sirven desde el propio sitio; no se solicitan a servidores externos cuando se abre la experiencia.
@@ -37,8 +37,12 @@ GitHub Actions despliega automáticamente la rama `main` en GitHub Pages. La pri
 GitHub Pages es hosting estático; multijugador o persistencia requerirían backend externo.
 
 ## Créditos y licencias de modelos
-- **Egyptian Pyramid** — Grab3D, modelo GLB con texturas PBR 2K, licencia CC0 1.0. Se reutiliza como base visual escalada para las pirámides del escenario. https://grab3d.com/es/models/buildings/egyptian-pyramid/
+- **Khufu pyramid scan** — ianicolo, escaneo fotogramétrico, CC BY. https://sketchfab.com/3d-models/the-great-pyramid-of-giza-4a251113722f4d969b6cf2ca5f35c502
+- **Khafre pyramid scan** — pierre391, escaneo fotogramétrico, CC BY. Modelo y transformaciones distribuidos por Inside Ancient Egypt.
+- **Menkaure pyramid scan** — PolarNick239, escaneo fotogramétrico, CC BY. Modelo y transformaciones distribuidos por Inside Ancient Egypt.
+- Las mallas de las tres pirámides se obtienen del proyecto Inside Ancient Egypt: https://github.com/GeorgePhilippou/inside-the-pyramids. Se aplican las transformaciones y escalas indicadas por su documentación.
 - **Documentación arqueológica de Guiza** — Harvard Digital Giza, utilizado como referencia de los monumentos y recorridos del conjunto: https://giza.fas.harvard.edu/giza3d/
+- **Explorador 3D de pirámides y tumbas** — enlace integrado a Inside Ancient Egypt, con modelos interiores trazados a partir de estudios publicados: https://georgephilippou.github.io/inside-the-pyramids/
 - **Coordenadas y dimensiones de las pirámides** — datos publicados en el proyecto Inside Ancient Egypt: https://github.com/GeorgePhilippou/inside-the-pyramids (las mallas de ese proyecto no se incorporan a esta versión).
 - **The Great Sphinx of Giza, Egypt** — Scan the World, Zenodo, CC BY-NC-SA 4.0. https://zenodo.org/records/21647117
 - **Karnak Temple Column** — learing-reality, fotogrametría, Zenodo, CC BY 4.0. https://zenodo.org/records/10387767
