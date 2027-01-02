@@ -22,13 +22,15 @@ jobs:
       - name: Download and validate 3D assets
         run: |
           mkdir -p assets
-          curl --fail --location --retry 3 --retry-all-errors --connect-timeout 20 --max-time 180 'https://grab3d.com/dl/egyptian-pyramid/egyptian-pyramid.glb' --output assets/great-pyramid.glb
+          curl --fail --location --retry 3 --retry-all-errors --connect-timeout 20 --max-time 180 'https://raw.githubusercontent.com/GeorgePhilippou/inside-the-pyramids/main/models/khufu.glb' --output assets/khufu-photogrammetry.glb
+          curl --fail --location --retry 3 --retry-all-errors --connect-timeout 20 --max-time 180 'https://raw.githubusercontent.com/GeorgePhilippou/inside-the-pyramids/main/models/khafre.glb' --output assets/khafre-photogrammetry.glb
+          curl --fail --location --retry 3 --retry-all-errors --connect-timeout 20 --max-time 180 'https://raw.githubusercontent.com/GeorgePhilippou/inside-the-pyramids/main/models/menkaure.glb' --output assets/menkaure-photogrammetry.glb
           curl --fail --location --retry 3 --retry-all-errors --connect-timeout 20 --max-time 180 'https://zenodo.org/records/21647117/files/c7bd7d399e8b7d94b6cb879da880a40e.glb?download=1' --output assets/great-sphinx.glb
           curl --fail --location --retry 3 --retry-all-errors --connect-timeout 20 --max-time 180 'https://zenodo.org/records/10387767/files/f077413253f44fd49217149648f3c33e.glb?download=1' --output assets/karnak-column.glb
           curl --fail --location --retry 3 --retry-all-errors --connect-timeout 20 --max-time 180 'https://zenodo.org/records/10281189/files/30b16b33c6834cb9aacb6d739a0b7789.glb?download=1' --output assets/abu-simbel.glb
           python - <<'PY'
           from pathlib import Path
-          for name in ('great-pyramid.glb', 'great-sphinx.glb', 'karnak-column.glb', 'abu-simbel.glb'):
+          for name in ('khufu-photogrammetry.glb', 'khafre-photogrammetry.glb', 'menkaure-photogrammetry.glb', 'great-sphinx.glb', 'karnak-column.glb', 'abu-simbel.glb'):
               path = Path('assets') / name
               data = path.read_bytes()
               if len(data) < 100_000 or data[:4] != b'glTF':
