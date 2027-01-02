@@ -18,7 +18,7 @@ function loadGLB(url,onReady,onError){gltfLoader.load(url,g=>onReady(g.scene),un
 function fitModel(object,targetSize){const bounds=new THREE.Box3().setFromObject(object),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());const factor=targetSize/Math.max(size.x,size.y,size.z);object.scale.setScalar(factor);object.position.set(-center.x*factor,-bounds.min.y*factor,-center.z*factor);object.traverse(n=>{if(n.isMesh){n.castShadow=true;n.receiveShadow=true;if(n.material){n.material.side=THREE.DoubleSide;n.material.needsUpdate=true;}}});return object;}
 function setQuality(v){const q=quality[v==='auto'?(innerWidth<700?'medium':'high'):v]||quality.high;renderer.setPixelRatio(Math.min(devicePixelRatio,q[0]));renderer.shadowMap.enabled=q[1];renderer.shadowMap.type=THREE.PCFSoftShadowMap;camera.far=q[2];camera.updateProjectionMatrix();}
 const hemi=new THREE.HemisphereLight(0xdce9ed,0x76604a,2.0);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xffe0b5,3.2);sun.position.set(-650,520,250);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-220,right:220,top:220,bottom:-220,near:1,far:600});sun.shadow.bias=-.00015;scene.add(sun);
+const sun=new THREE.DirectionalLight(0xffe0b5,3.2);sun.position.set(-650,520,250);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-1100,right:1100,top:1100,bottom:-1100,near:1,far:1800});sun.shadow.bias=-.00015;scene.add(sun);
 const mats={sand:new THREE.MeshStandardMaterial({color:0xc9a16d,roughness:1}),stone:new THREE.MeshStandardMaterial({color:0xd9bd91,roughness:.92}),pale:new THREE.MeshStandardMaterial({color:0xe4cca5,roughness:.9}),worn:new THREE.MeshStandardMaterial({color:0xb99a70,roughness:1}),dark:new THREE.MeshStandardMaterial({color:0x51402e,roughness:1}),palm:new THREE.MeshStandardMaterial({color:0x56633b,roughness:1}),granite:new THREE.MeshStandardMaterial({color:0x766b5c,roughness:.88}),brick:new THREE.MeshStandardMaterial({color:0x98724e,roughness:1})};
 function add(mesh,x,y,z){mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);return mesh;}
 function block(x,y,z,w,h,d,mat=mats.stone){return add(new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat),x,y,z);}
@@ -30,6 +30,13 @@ const sandNoise=new Float32Array(1024*1024);for(let i=0;i<sandNoise.length;i++)s
 for(let y=0;y<1024;y++)for(let x=0;x<1024;x++){const i=(y*1024+x)*4,n=sandNoise[y*1024+x],grain=(sandRand()-.5)*17,wave=Math.sin(y*.045+Math.sin(x*.018)*2)*3,v=Math.max(0,Math.min(255,190+(n-.5)*32+grain+wave));sandPixels.data[i]=v;sandPixels.data[i+1]=Math.max(0,v-27);sandPixels.data[i+2]=Math.max(0,v-61);sandPixels.data[i+3]=255;}
 sandCtx.putImageData(sandPixels,0,0);const sandTexture=new THREE.CanvasTexture(sandCanvas);sandTexture.colorSpace=THREE.SRGBColorSpace;sandTexture.wrapS=sandTexture.wrapT=THREE.RepeatWrapping;sandTexture.repeat.set(54,54);sandTexture.anisotropy=renderer.capabilities.getMaxAnisotropy();
 mats.sand.map=sandTexture;mats.sand.color.set(0xffffff);mats.sand.needsUpdate=true;
+const stoneCanvas=document.createElement('canvas');stoneCanvas.width=stoneCanvas.height=512;
+const stoneCtx=stoneCanvas.getContext('2d');stoneCtx.fillStyle='#cbb894';stoneCtx.fillRect(0,0,512,512);
+let stoneSeed=4421;const stoneRand=()=>{stoneSeed=(stoneSeed*1664525+1013904223)>>>0;return stoneSeed/4294967296;};
+for(let row=0;row<8;row++)for(let col=0;col<4;col++){const x=col*128+(row%2)*18,y=row*64,w=128,h=64,tone=176+Math.floor(stoneRand()*38);stoneCtx.fillStyle='rgb('+tone+','+(tone-16)+','+(tone-42)+')';stoneCtx.fillRect(x+1,y+1,w-2,h-2);stoneCtx.strokeStyle='rgba(78,61,42,.35)';stoneCtx.lineWidth=2;stoneCtx.strokeRect(x+1,y+1,w-2,h-2);for(let n=0;n<65;n++){stoneCtx.fillStyle='rgba(80,61,42,'+(stoneRand()*.09)+')';stoneCtx.fillRect(x+stoneRand()*w,y+stoneRand()*h,1+stoneRand()*3,1+stoneRand()*2);}}
+const stoneTexture=new THREE.CanvasTexture(stoneCanvas);stoneTexture.colorSpace=THREE.SRGBColorSpace;stoneTexture.wrapS=stoneTexture.wrapT=THREE.RepeatWrapping;stoneTexture.repeat.set(2,2);stoneTexture.anisotropy=renderer.capabilities.getMaxAnisotropy();
+for(const material of [mats.stone,mats.pale,mats.worn,mats.granite,mats.brick]){material.map=stoneTexture;material.needsUpdate=true;}
+
 const terrainGeometry=new THREE.PlaneGeometry(4200,4200,300,300);const terrainPositions=terrainGeometry.attributes.position;for(let i=0;i<terrainPositions.count;i++){const x=terrainPositions.getX(i),z=terrainPositions.getY(i),edge=Math.max(Math.abs(x+140),Math.abs(z-240)),plateau=THREE.MathUtils.smoothstep(1050-edge,0,360),noise=Math.sin(x*.012+Math.sin(z*.008)*1.8)*1.8+Math.sin(z*.021+x*.004)*.8+Math.sin(x*.045+z*.027)*.35,height=plateau*5+noise;terrainPositions.setZ(i,height);}terrainGeometry.computeVertexNormals();const ground=add(new THREE.Mesh(terrainGeometry,mats.sand),0,-.16,0);ground.rotation.x=-Math.PI/2;ground.castShadow=false;
 function addPyramidModel(x,z,targetWidth,rotation=0){const model=pyramidAsset.clone(true);fitModel(model,targetWidth);model.position.x+=x;model.position.z+=z;model.rotation.y=rotation;scene.add(model);}
 let pyramidAsset=null;
@@ -56,14 +63,14 @@ function buildCauseway(ax,az,bx,bz,width=8){
  for(let i=0;i<count;i++){const t=(i+.5)/count,x=ax+dx*t,z=az+dz*t;dummy.position.set(x,.22,z);dummy.rotation.set(0,angle,0);dummy.updateMatrix();floor.setMatrixAt(i,dummy.matrix);
   for(const side of [-1,1]){const n=i*2+(side===1?1:0);dummy.position.set(x+Math.cos(angle)*side*(width/2+0.5),1.25,z-Math.sin(angle)*side*(width/2+0.5));dummy.updateMatrix();wall.setMatrixAt(n,dummy.matrix);}
  }
- floor.castShadow=true;floor.receiveShadow=true;wall.castShadow=true;wall.receiveShadow=true;scene.add(floor,wall);
+ floor.castShadow=true;floor.receiveShadow=true;wall.castShadow=true;wall.receiveShadow=true;floor.instanceMatrix.needsUpdate=true;wall.instanceMatrix.needsUpdate=true;scene.add(floor,wall);
 }
 function buildTemple(cx,cz,w,d,variant='mortuary'){
  block(cx,.35,cz,w+8,.7,d+8,mats.worn);
  block(cx,.85,cz,w,.35,d,mats.granite);
  const wallH=variant==='valley'?8:6.5,th=3;
  block(cx-wallH*0,.85+wallH/2,cz-d/2+th/2,w,wallH,th,mats.stone);
- block(cx-wallH*0,.85+wallH/2,cz+d/2-th/2,w,wallH,th,mats.stone);
+ const gateWidth=variant==='valley'?13:11;block(cx-(w-gateWidth)/4,.85+wallH/2,cz+d/2-th/2,(w-gateWidth)/2,wallH,th,mats.stone);block(cx+(w-gateWidth)/4,.85+wallH/2,cz+d/2-th/2,(w-gateWidth)/2,wallH,th,mats.stone);block(cx,.85+wallH-.55,cz+d/2-th/2,gateWidth,.9,th,mats.granite);
  block(cx-w/2+th/2,.85+wallH/2,cz,th,wallH,d,mats.stone);
  block(cx+w/2-th/2,.85+wallH/2,cz-d*.22,th,wallH,d*.56,mats.stone);
  // Pórtico monumental y dintel de granito.
@@ -107,7 +114,7 @@ function buildMastabaFields(){
   for(const side of [-1,1]){const offset=new THREE.Vector3(side*.78,0,p.d*.51).applyAxisAngle(up,p.rot);temp.position.set(p.x+offset.x,p.h*.35,p.z+offset.z);temp.scale.set(1,1,1);temp.updateMatrix();jamb.setMatrixAt(i*2+(side===1?1:0),temp.matrix);}
   temp.position.set(centerX,p.h*.35+1.02,centerZ);temp.scale.set(1,1,1);temp.updateMatrix();lintel.setMatrixAt(i,temp.matrix);
  });
- for(const mesh of [body,plinth,cap,door,jamb,lintel]){mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);}
+ for(const mesh of [body,plinth,cap,door,jamb,lintel]){mesh.castShadow=true;mesh.receiveShadow=true;mesh.instanceMatrix.needsUpdate=true;scene.add(mesh);}
 }
 function buildQuarry(cx,cz,w,d){
  // Cantera abierta con frentes escalonados, huellas de extracción y bloques abandonados.
@@ -118,10 +125,10 @@ function buildQuarry(cx,cz,w,d){
 function buildGizaComplex(){
  // Templos funerarios y del valle, con patios, pórticos y salas de columnas.
  buildTemple(75,12,72,48,'mortuary');
- buildTemple(-235,220,82,58,'mortuary');
+ buildTemple(-160,220,82,58,'mortuary');
  buildTemple(250,432,82,62,'valley');
  buildTemple(-575,760,62,46,'valley');
- buildCauseway(-195,245,210,405,9);
+ buildCauseway(-120,245,210,405,9);
  buildCauseway(90,45,210,390,7);
  buildCauseway(-555,790,-520,690,7);
  // Templo y recinto de la Esfinge.
@@ -155,7 +162,7 @@ const destinations={
  karnak:{name:'Complejo de Karnak',position:[1450,2,-565],look:[1450,10,-500],place:'KARNAK · LUXOR'},
  abu:{name:'Templo de Abu Simbel',position:[-1450,2,-610],look:[-1450,14,-500],place:'ABU SIMBEL · NUBIA'}
 };
-function travelToDestination(id){const d=destinations[id];if(!d)return;currentDestination=id;camera.position.set(...d.position);camera.lookAt(...d.look);camera.rotation.order='YXZ';$('#place').textContent=d.place;$('#destination-panel').classList.add('hidden');$('#destination-select').value=id;$('#objective').textContent='Has viajado a '+d.name+'. Explora el entorno y acércate al monumento.';}
+function travelToDestination(id){const d=destinations[id];if(!d)return;currentDestination=id;camera.rotation.order='YXZ';camera.position.set(...d.position);camera.lookAt(...d.look);$('#place').textContent=d.place;$('#destination-panel').classList.add('hidden');$('#destination-select').value=id;$('#objective').textContent='Has viajado a '+d.name+'. Explora el entorno y acércate al monumento.';}
 $('#destination-go').addEventListener('click',()=>travelToDestination($('#destination-select').value));
 $('#destinations').addEventListener('click',()=>$('#destination-panel').classList.toggle('hidden'));
 
