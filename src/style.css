@@ -12,3 +12,10 @@
 .destination-panel select{width:100%;height:auto;min-height:44px}
 .destination-panel button{min-height:42px}
 @media(max-width:700px){.hud-actions{top:12px;bottom:auto;left:auto;right:10px;width:calc(100% - 130px);gap:4px}.hud-actions .glass{padding:10px 3px;font-size:7px}.destination-panel{top:56px;right:10px}.objective{bottom:67px}}
+
+/* El panel de destinos debe quedar por encima de la zona táctil de mirada en móviles. */
+.destination-panel{z-index:6;isolation:isolate;touch-action:manipulation}
+.destination-panel button,.destination-panel select{position:relative;z-index:1;pointer-events:auto;touch-action:manipulation}
+.look-zone{z-index:1}
+.hud-actions{z-index:2}
+@media(max-width:700px){.hud-actions{top:52px;left:10px;right:10px;width:auto}.destination-panel{top:100px;right:10px;left:10px;width:auto;z-index:6}.location{top:13px;left:13px}.look-zone{inset:112px 0 120px 38%}}
