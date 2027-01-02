@@ -57,7 +57,7 @@ select{width:100%;min-width:0;height:44px;padding:0 12px;color:#f5ecdf;backgroun
  .location small{font-size:8px;letter-spacing:.12em;margin-left:12px}
  .hud-actions{top:10px;right:10px;width:168px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
  .hud-actions .glass,.hud-actions .vr-native{width:100%;min-width:0;min-height:36px;height:36px;padding:8px 3px!important;font-size:8px!important;letter-spacing:.06em!important;white-space:nowrap}
- .destination-panel{top:96px;left:10px;right:10px;width:auto;max-height:calc(100dvh - 245px);padding:12px;gap:9px}
+ .destination-panel{top:96px;left:10px;right:10px;width:auto;max-height:calc(100dvh - 300px);padding:12px;gap:9px}
  .destination-panel select{height:44px;min-height:44px}
  .destination-panel button{height:44px;min-height:44px}
  .destination-link{font-size:9px;padding-top:10px}
@@ -71,7 +71,7 @@ select{width:100%;min-width:0;height:44px;padding:0 12px;color:#f5ecdf;backgroun
 @media(max-height:620px) and (max-width:700px){
  .location{top:8px}
  .hud-actions{top:8px}
- .destination-panel{top:92px;max-height:calc(100dvh - 195px)}
+ .destination-panel{top:92px;max-height:calc(100dvh - 240px)}
  .objective{bottom:105px;max-height:60px}
  .mobile-pad{bottom:4px}
  .look-zone{inset:90px 0 94px 38%}
