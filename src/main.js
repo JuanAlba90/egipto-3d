@@ -37,7 +37,7 @@ for(let row=0;row<8;row++)for(let col=0;col<4;col++){const x=col*128+(row%2)*18,
 const stoneTexture=new THREE.CanvasTexture(stoneCanvas);stoneTexture.colorSpace=THREE.SRGBColorSpace;stoneTexture.wrapS=stoneTexture.wrapT=THREE.RepeatWrapping;stoneTexture.repeat.set(2,2);stoneTexture.anisotropy=renderer.capabilities.getMaxAnisotropy();
 for(const material of [mats.stone,mats.pale,mats.worn,mats.granite,mats.brick]){material.map=stoneTexture;material.needsUpdate=true;}
 
-const terrainGeometry=new THREE.PlaneGeometry(4200,4200,300,300);const terrainPositions=terrainGeometry.attributes.position;for(let i=0;i<terrainPositions.count;i++){const x=terrainPositions.getX(i),z=terrainPositions.getY(i),edge=Math.max(Math.abs(x+140),Math.abs(z-240)),plateau=THREE.MathUtils.smoothstep(1050-edge,0,360),noise=Math.sin(x*.012+Math.sin(z*.008)*1.8)*1.8+Math.sin(z*.021+x*.004)*.8+Math.sin(x*.045+z*.027)*.35,height=plateau*5+noise;terrainPositions.setZ(i,height);}terrainGeometry.computeVertexNormals();const ground=add(new THREE.Mesh(terrainGeometry,mats.sand),0,-.16,0);ground.rotation.x=-Math.PI/2;ground.castShadow=false;
+const terrainGeometry=new THREE.PlaneGeometry(4200,4200,300,300);const terrainPositions=terrainGeometry.attributes.position;for(let i=0;i<terrainPositions.count;i++){const x=terrainPositions.getX(i),z=terrainPositions.getY(i),edge=Math.max(Math.abs(x+140),Math.abs(z-240)),plateau=THREE.MathUtils.smoothstep(1050-edge,0,360),noise=Math.sin(x*.012+Math.sin(z*.008)*1.8)*1.8+Math.sin(z*.021+x*.004)*.8+Math.sin(x*.045+z*.027)*.35,height=plateau*.55+noise*.16;terrainPositions.setZ(i,height);}terrainGeometry.computeVertexNormals();const ground=add(new THREE.Mesh(terrainGeometry,mats.sand),0,-.16,0);ground.rotation.x=-Math.PI/2;ground.castShadow=false;
 function addPyramidModel(x,z,targetWidth,rotation=0){const model=pyramidAsset.clone(true);fitModel(model,targetWidth);model.position.x+=x;model.position.z+=z;model.rotation.y=rotation;scene.add(model);}
 let pyramidAsset=null;
 loadGLB('./assets/great-pyramid.glb',model=>{pyramidAsset=model;assetStatus.pyramid=true;addPyramidModel(0,-122,230,Math.PI/4);addPyramidModel(-322,218,215,Math.PI/4);addPyramidModel(-588,620,102,Math.PI/4);addPyramidModel(105,-5,18,Math.PI/4);addPyramidModel(145,15,15,Math.PI/4);addPyramidModel(-645,730,18,Math.PI/4);addPyramidModel(-680,760,15,Math.PI/4);},()=>assetError('Gran Pirámide'));
@@ -52,7 +52,7 @@ for(const side of [-1,1])for(let i=0;i<7;i++){const z=-18-i*5;block(side*13,1.8,
 function palm(x,z,h=8){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.28,.48,h,8),mats.worn);add(trunk,x,h/2,z);for(let i=0;i<9;i++){const a=i*Math.PI*2/9,fx=x+Math.cos(a)*h*.28,fz=z+Math.sin(a)*h*.28;const frond=new THREE.Mesh(new THREE.ConeGeometry(.42,h*.52,5),mats.palm);frond.rotation.z=Math.PI/2;frond.rotation.y=a;add(frond,fx,h*.92+Math.sin(a)*.35,fz);}}
 for(const p of [[820,250,10],[850,280,9],[880,310,9],[910,340,8],[940,370,9],[970,400,8],[1000,430,9],[1030,460,8],[1060,490,9],[1090,520,8]])palm(...p);
 let seed=7351;const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
-const rockGeometry=new THREE.SphereGeometry(1,14,10);const rockPositions=rockGeometry.attributes.position;for(let i=0;i<rockPositions.count;i++){const x=rockPositions.getX(i),y=rockPositions.getY(i),z=rockPositions.getZ(i),k=1+.09*Math.sin(x*13.7+y*8.1+z*4.3)+.045*Math.sin(y*21+z*11);rockPositions.setXYZ(i,x*k,y*k,z*k);}rockGeometry.computeVertexNormals();for(let i=0;i<280;i++){const x=(random()-.5)*1500-120,z=(random()-.5)*1500+250;if(Math.abs(x)<130&&z>-250&&z<10)continue;const scale=.25+random()*2.2,rock=new THREE.Mesh(rockGeometry,random()>.5?mats.worn:mats.stone);rock.scale.set(scale*(.8+random()*.6),scale*(.35+random()*.3),scale*(.8+random()*.5));rock.rotation.set(random(),random()*3,random());add(rock,x,scale*.18,z);}
+const rockGeometry=new THREE.SphereGeometry(1,14,10);const rockPositions=rockGeometry.attributes.position;for(let i=0;i<rockPositions.count;i++){const x=rockPositions.getX(i),y=rockPositions.getY(i),z=rockPositions.getZ(i),k=1+.09*Math.sin(x*13.7+y*8.1+z*4.3)+.045*Math.sin(y*21+z*11);rockPositions.setXYZ(i,x*k,y*k,z*k);}rockGeometry.computeVertexNormals();const rockInstances=new THREE.InstancedMesh(rockGeometry,mats.worn,280),rockDummy=new THREE.Object3D(),rockColor=new THREE.Color();for(let i=0;i<280;i++){const x=(random()-.5)*1500-120,z=(random()-.5)*1500+250;if(Math.abs(x)<130&&z>-250&&z<10)continue;const scale=.25+random()*2.2;rockDummy.position.set(x,.55+scale*.18,z);rockDummy.scale.set(scale*(.8+random()*.6),scale*(.35+random()*.3),scale*(.8+random()*.5));rockDummy.rotation.set(random(),random()*3,random());rockDummy.updateMatrix();rockInstances.setMatrixAt(i,rockDummy.matrix);rockColor.setHex(random()>.5?0x9f805b:0xc2a47a);rockInstances.setColorAt(i,rockColor);}rockInstances.instanceMatrix.needsUpdate=true;if(rockInstances.instanceColor)rockInstances.instanceColor.needsUpdate=true;add(rockInstances,0,0,0);
 
 // Reconstrucción ambiental ampliada de la necrópolis de Guiza.
 // Las posiciones de las tres pirámides principales siguen las coordenadas del yacimiento; las estructuras auxiliares son reconstrucciones interpretativas.
@@ -60,8 +60,8 @@ function buildCauseway(ax,az,bx,bz,width=8){
  const dx=bx-ax,dz=bz-az,length=Math.hypot(dx,dz),angle=Math.atan2(dx,dz),count=Math.ceil(length/7),dummy=new THREE.Object3D();
  const floor=new THREE.InstancedMesh(new THREE.BoxGeometry(width,.5,7.2),mats.pale,count);
  const wall=new THREE.InstancedMesh(new THREE.BoxGeometry(1.6,2.2,7.2),mats.worn,count*2);
- for(let i=0;i<count;i++){const t=(i+.5)/count,x=ax+dx*t,z=az+dz*t;dummy.position.set(x,.22,z);dummy.rotation.set(0,angle,0);dummy.updateMatrix();floor.setMatrixAt(i,dummy.matrix);
-  for(const side of [-1,1]){const n=i*2+(side===1?1:0);dummy.position.set(x+Math.cos(angle)*side*(width/2+0.5),1.25,z-Math.sin(angle)*side*(width/2+0.5));dummy.updateMatrix();wall.setMatrixAt(n,dummy.matrix);}
+ for(let i=0;i<count;i++){const t=(i+.5)/count,x=ax+dx*t,z=az+dz*t;dummy.position.set(x,.82,z);dummy.rotation.set(0,angle,0);dummy.updateMatrix();floor.setMatrixAt(i,dummy.matrix);
+  for(const side of [-1,1]){const n=i*2+(side===1?1:0);dummy.position.set(x+Math.cos(angle)*side*(width/2+0.5),1.92,z-Math.sin(angle)*side*(width/2+0.5));dummy.updateMatrix();wall.setMatrixAt(n,dummy.matrix);}
  }
  floor.castShadow=true;floor.receiveShadow=true;wall.castShadow=true;wall.receiveShadow=true;floor.instanceMatrix.needsUpdate=true;wall.instanceMatrix.needsUpdate=true;scene.add(floor,wall);
 }
@@ -106,13 +106,13 @@ function buildMastabaFields(){
  const body=new THREE.InstancedMesh(createMastabaFrustum(),mats.worn,items.length),plinth=new THREE.InstancedMesh(new THREE.BoxGeometry(1,.42,1),mats.granite,items.length),cap=new THREE.InstancedMesh(new THREE.BoxGeometry(1,.22,1),mats.pale,items.length),door=new THREE.InstancedMesh(new THREE.BoxGeometry(1.15,1.55,.16),mats.dark,items.length),jamb=new THREE.InstancedMesh(new THREE.BoxGeometry(.22,1.9,.35),mats.pale,items.length*2),lintel=new THREE.InstancedMesh(new THREE.BoxGeometry(1.7,.24,.38),mats.granite,items.length);
  const temp=new THREE.Object3D(),up=new THREE.Vector3(0,1,0);
  items.forEach((p,i)=>{
-  temp.position.set(p.x,0,p.z);temp.rotation.set(0,p.rot,0);temp.scale.set(p.w,p.h,p.d);temp.updateMatrix();body.setMatrixAt(i,temp.matrix);
-  temp.position.set(p.x,.21,p.z);temp.scale.set(p.w*1.08,.42,p.d*1.08);temp.updateMatrix();plinth.setMatrixAt(i,temp.matrix);
-  temp.position.set(p.x,p.h+.1,p.z);temp.scale.set(p.w*.9,.22,p.d*.9);temp.updateMatrix();cap.setMatrixAt(i,temp.matrix);
+  temp.position.set(p.x,.58,p.z);temp.rotation.set(0,p.rot,0);temp.scale.set(p.w,p.h,p.d);temp.updateMatrix();body.setMatrixAt(i,temp.matrix);
+  temp.position.set(p.x,.79,p.z);temp.scale.set(p.w*1.08,.42,p.d*1.08);temp.updateMatrix();plinth.setMatrixAt(i,temp.matrix);
+  temp.position.set(p.x,p.h+.68,p.z);temp.scale.set(p.w*.9,.22,p.d*.9);temp.updateMatrix();cap.setMatrixAt(i,temp.matrix);
   const front=new THREE.Vector3(0,0,p.d*.51).applyAxisAngle(up,p.rot),centerX=p.x+front.x,centerZ=p.z+front.z;
-  temp.position.set(centerX,p.h*.35,centerZ);temp.rotation.set(0,p.rot,0);temp.scale.set(1,1,1);temp.updateMatrix();door.setMatrixAt(i,temp.matrix);
-  for(const side of [-1,1]){const offset=new THREE.Vector3(side*.78,0,p.d*.51).applyAxisAngle(up,p.rot);temp.position.set(p.x+offset.x,p.h*.35,p.z+offset.z);temp.scale.set(1,1,1);temp.updateMatrix();jamb.setMatrixAt(i*2+(side===1?1:0),temp.matrix);}
-  temp.position.set(centerX,p.h*.35+1.02,centerZ);temp.scale.set(1,1,1);temp.updateMatrix();lintel.setMatrixAt(i,temp.matrix);
+  temp.position.set(centerX,p.h*.35+.58,centerZ);temp.rotation.set(0,p.rot,0);temp.scale.set(1,1,1);temp.updateMatrix();door.setMatrixAt(i,temp.matrix);
+  for(const side of [-1,1]){const offset=new THREE.Vector3(side*.78,0,p.d*.51).applyAxisAngle(up,p.rot);temp.position.set(p.x+offset.x,p.h*.35+.58,p.z+offset.z);temp.scale.set(1,1,1);temp.updateMatrix();jamb.setMatrixAt(i*2+(side===1?1:0),temp.matrix);}
+  temp.position.set(centerX,p.h*.35+1.60,centerZ);temp.scale.set(1,1,1);temp.updateMatrix();lintel.setMatrixAt(i,temp.matrix);
  });
  for(const mesh of [body,plinth,cap,door,jamb,lintel]){mesh.castShadow=true;mesh.receiveShadow=true;mesh.instanceMatrix.needsUpdate=true;scene.add(mesh);}
 }
