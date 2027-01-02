@@ -9,7 +9,7 @@ const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'h
 renderer.xr.enabled=true;renderer.localClippingEnabled=true;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
 renderer.setSize(innerWidth,innerHeight);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xb9cbd0);scene.fog=new THREE.FogExp2(0xc8b995,.00055);
-const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,4500);camera.rotation.order='YXZ';camera.position.set(390,2,420);camera.lookAt(300,8,308);
+const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,4500);camera.rotation.order='YXZ';camera.position.set(350,2,1000);camera.lookAt(-180,4,210);
 const pointer=new PointerLockControls(camera,renderer.domElement);scene.add(camera);
 const quality={low:[1,false,2400,512],medium:[1.1,true,3200,768],high:[1.4,true,4000,1024],ultra:[1.75,true,4500,2048]};
 const gltfLoader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -179,15 +179,15 @@ const destinations={
 };
 function travelToDestination(id){const d=destinations[id];if(!d)return;currentDestination=id;camera.rotation.order='YXZ';camera.position.set(...d.position);camera.lookAt(...d.look);$('#place').textContent=d.place;$('#destination-panel').classList.add('hidden');$('#destination-select').value=id;$('#objective').textContent='Has viajado a '+d.name+'. Explora el entorno y acércate al monumento.';}
 $('#destination-go').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();travelToDestination($('#destination-select').value);});
-$('#destinations').addEventListener('click',()=>$('#destination-panel').classList.toggle('hidden'));
+$('#destinations').addEventListener('click',()=>{$('#controls').classList.add('hidden');$('#destination-panel').classList.toggle('hidden');});
 document.addEventListener('pointerdown',e=>{if($('#destination-panel').classList.contains('hidden'))return;if(!$('#destination-panel').contains(e.target)&&!$('#destinations').contains(e.target))$('#destination-panel').classList.add('hidden');});
 
 function updateEra(){activeEra=$('#era').value;$('#period').textContent=eraNames[activeEra];if(activeMode==='guided')$('#objective').textContent=eraNotes[activeEra];}
 function updateMode(){activeMode=$('#mode').value;const messages={explore:'Explora a tu ritmo. Acércate a la Esfinge y a las pirámides para observar sus detalles.',guided:eraNotes[activeEra],adventure:'Misión: encuentra los tres hitos de la meseta — la Gran Pirámide, la Esfinge y el templo.'};$('#objective').textContent=messages[activeMode];}
 $('#era').addEventListener('change',updateEra);$('#mode').addEventListener('change',updateMode);$('#quality').addEventListener('change',e=>setQuality(e.target.value));setQuality($('#quality').value);
-$('#start').addEventListener('click',()=>{$('#welcome').classList.add('hidden');$('#hud').classList.remove('hidden');updateEra();updateMode();if(innerWidth>700)pointer.lock();});
-$('#menu').addEventListener('click',()=>{$('#welcome').classList.remove('hidden');$('#hud').classList.add('hidden');pointer.unlock();});
-$('#help').addEventListener('click',()=>$('#controls').classList.toggle('hidden'));
+$('#start').addEventListener('click',()=>{$('#welcome').classList.add('hidden');$('#hud').classList.remove('hidden');$('#destination-panel').classList.add('hidden');$('#controls').classList.add('hidden');updateEra();updateMode();if(innerWidth>700)pointer.lock();});
+$('#menu').addEventListener('click',()=>{$('#destination-panel').classList.add('hidden');$('#controls').classList.add('hidden');$('#welcome').classList.remove('hidden');$('#hud').classList.add('hidden');pointer.unlock();});
+$('#help').addEventListener('click',()=>{$('#destination-panel').classList.add('hidden');$('#controls').classList.toggle('hidden');});
 renderer.domElement.addEventListener('click',()=>{if($('#welcome').classList.contains('hidden')&&innerWidth>700&&!pointer.isLocked&&!renderer.xr.isPresenting)pointer.lock();});
 pointer.addEventListener('lock',()=>$('#controls').classList.add('hidden'));
 const vrButton=VRButton.createButton(renderer);vrButton.classList.add('glass','vr-native');vrButton.textContent='VR';$('#vr').replaceWith(vrButton);
