@@ -106,13 +106,13 @@ function buildMastabaFields(){
  const body=new THREE.InstancedMesh(createMastabaFrustum(),mats.worn,items.length),plinth=new THREE.InstancedMesh(new THREE.BoxGeometry(1,.42,1),mats.granite,items.length),cap=new THREE.InstancedMesh(new THREE.BoxGeometry(1,.22,1),mats.pale,items.length),door=new THREE.InstancedMesh(new THREE.BoxGeometry(1.15,1.55,.16),mats.dark,items.length),jamb=new THREE.InstancedMesh(new THREE.BoxGeometry(.22,1.9,.35),mats.pale,items.length*2),lintel=new THREE.InstancedMesh(new THREE.BoxGeometry(1.7,.24,.38),mats.granite,items.length);
  const temp=new THREE.Object3D(),up=new THREE.Vector3(0,1,0);
  items.forEach((p,i)=>{
-  temp.position.set(p.x,.58,p.z);temp.rotation.set(0,p.rot,0);temp.scale.set(p.w,p.h,p.d);temp.updateMatrix();body.setMatrixAt(i,temp.matrix);
+  temp.position.set(p.x,1.0,p.z);temp.rotation.set(0,p.rot,0);temp.scale.set(p.w,p.h,p.d);temp.updateMatrix();body.setMatrixAt(i,temp.matrix);
   temp.position.set(p.x,.79,p.z);temp.scale.set(p.w*1.08,.42,p.d*1.08);temp.updateMatrix();plinth.setMatrixAt(i,temp.matrix);
-  temp.position.set(p.x,p.h+.68,p.z);temp.scale.set(p.w*.9,.22,p.d*.9);temp.updateMatrix();cap.setMatrixAt(i,temp.matrix);
+  temp.position.set(p.x,p.h+1.11,p.z);temp.scale.set(p.w*.9,.22,p.d*.9);temp.updateMatrix();cap.setMatrixAt(i,temp.matrix);
   const front=new THREE.Vector3(0,0,p.d*.51).applyAxisAngle(up,p.rot),centerX=p.x+front.x,centerZ=p.z+front.z;
-  temp.position.set(centerX,p.h*.35+.58,centerZ);temp.rotation.set(0,p.rot,0);temp.scale.set(1,1,1);temp.updateMatrix();door.setMatrixAt(i,temp.matrix);
-  for(const side of [-1,1]){const offset=new THREE.Vector3(side*.78,0,p.d*.51).applyAxisAngle(up,p.rot);temp.position.set(p.x+offset.x,p.h*.35+.58,p.z+offset.z);temp.scale.set(1,1,1);temp.updateMatrix();jamb.setMatrixAt(i*2+(side===1?1:0),temp.matrix);}
-  temp.position.set(centerX,p.h*.35+1.60,centerZ);temp.scale.set(1,1,1);temp.updateMatrix();lintel.setMatrixAt(i,temp.matrix);
+  temp.position.set(centerX,p.h*.35+1.0,centerZ);temp.rotation.set(0,p.rot,0);temp.scale.set(1,1,1);temp.updateMatrix();door.setMatrixAt(i,temp.matrix);
+  for(const side of [-1,1]){const offset=new THREE.Vector3(side*.78,0,p.d*.51).applyAxisAngle(up,p.rot);temp.position.set(p.x+offset.x,p.h*.35+1.0,p.z+offset.z);temp.scale.set(1,1,1);temp.updateMatrix();jamb.setMatrixAt(i*2+(side===1?1:0),temp.matrix);}
+  temp.position.set(centerX,p.h*.35+2.02,centerZ);temp.scale.set(1,1,1);temp.updateMatrix();lintel.setMatrixAt(i,temp.matrix);
  });
  for(const mesh of [body,plinth,cap,door,jamb,lintel]){mesh.castShadow=true;mesh.receiveShadow=true;mesh.instanceMatrix.needsUpdate=true;scene.add(mesh);}
 }
