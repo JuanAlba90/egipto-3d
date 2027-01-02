@@ -2,21 +2,22 @@ import * as THREE from 'three';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 import { VRButton } from 'three/addons/webxr/VRButton.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 const $=s=>document.querySelector(s), canvas=$('#world');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
-renderer.xr.enabled=true;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+renderer.xr.enabled=true;renderer.localClippingEnabled=true;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
 renderer.setSize(innerWidth,innerHeight);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xb9cbd0);scene.fog=new THREE.FogExp2(0xc8b995,.00055);
 const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,4500);camera.rotation.order='YXZ';camera.position.set(390,2,420);camera.lookAt(300,8,308);
 const pointer=new PointerLockControls(camera,renderer.domElement);scene.add(camera);
-const quality={low:[1,false,2400],medium:[1.25,true,3200],high:[1.6,true,4000],ultra:[2,true,4500]};
-const gltfLoader=new GLTFLoader();
-const assetStatus={pyramid:false,sphinx:false};
+const quality={low:[1,false,2400,512],medium:[1.1,true,3200,768],high:[1.4,true,4000,1024],ultra:[1.75,true,4500,2048]};
+const gltfLoader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const assetStatus={khufu:false,khafre:false,menkaure:false,sphinx:false};
 function assetError(name){console.error('No se pudo cargar el modelo local:',name);const support=$('#support');if(support)support.textContent='Error al cargar el modelo '+name+'. La publicación no contiene el recurso 3D esperado.';}
 function loadGLB(url,onReady,onError){gltfLoader.load(url,g=>onReady(g.scene),undefined,e=>{console.warn('No se pudo cargar el modelo 3D:',url,e);onError?.(e);});}
 function fitModel(object,targetSize){const bounds=new THREE.Box3().setFromObject(object),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());const factor=targetSize/Math.max(size.x,size.y,size.z);object.scale.setScalar(factor);object.position.set(-center.x*factor,-bounds.min.y*factor,-center.z*factor);object.traverse(n=>{if(n.isMesh){n.castShadow=true;n.receiveShadow=true;if(n.material){n.material.side=THREE.DoubleSide;n.material.needsUpdate=true;}}});return object;}
-function setQuality(v){const q=quality[v==='auto'?(innerWidth<700?'medium':'high'):v]||quality.high;renderer.setPixelRatio(Math.min(devicePixelRatio,q[0]));renderer.shadowMap.enabled=q[1];renderer.shadowMap.type=THREE.PCFSoftShadowMap;camera.far=q[2];camera.updateProjectionMatrix();}
+function setQuality(v){const q=quality[v==='auto'?(innerWidth<700?'medium':'high'):v]||quality.medium;renderer.setPixelRatio(Math.min(devicePixelRatio,q[0]));renderer.shadowMap.enabled=q[1];renderer.shadowMap.type=THREE.PCFSoftShadowMap;sun.shadow.mapSize.set(q[3],q[3]);sun.shadow.needsUpdate=true;camera.far=q[2];camera.updateProjectionMatrix();}
 const hemi=new THREE.HemisphereLight(0xdce9ed,0x76604a,2.0);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffe0b5,3.2);sun.position.set(-650,520,250);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-1100,right:1100,top:1100,bottom:-1100,near:1,far:1800});sun.shadow.bias=-.00015;scene.add(sun);
 const mats={sand:new THREE.MeshStandardMaterial({color:0xc9a16d,roughness:1}),stone:new THREE.MeshStandardMaterial({color:0xd9bd91,roughness:.92}),pale:new THREE.MeshStandardMaterial({color:0xe4cca5,roughness:.9}),worn:new THREE.MeshStandardMaterial({color:0xb99a70,roughness:1}),dark:new THREE.MeshStandardMaterial({color:0x51402e,roughness:1}),palm:new THREE.MeshStandardMaterial({color:0x56633b,roughness:1}),granite:new THREE.MeshStandardMaterial({color:0x766b5c,roughness:.88}),brick:new THREE.MeshStandardMaterial({color:0x98724e,roughness:1})};
@@ -38,9 +39,23 @@ const stoneTexture=new THREE.CanvasTexture(stoneCanvas);stoneTexture.colorSpace=
 for(const material of [mats.stone,mats.pale,mats.worn,mats.granite,mats.brick]){material.map=stoneTexture;material.needsUpdate=true;}
 
 const terrainGeometry=new THREE.PlaneGeometry(4200,4200,300,300);const terrainPositions=terrainGeometry.attributes.position;for(let i=0;i<terrainPositions.count;i++){const x=terrainPositions.getX(i),z=terrainPositions.getY(i),edge=Math.max(Math.abs(x+140),Math.abs(z-240)),plateau=THREE.MathUtils.smoothstep(1050-edge,0,360),noise=Math.sin(x*.012+Math.sin(z*.008)*1.8)*1.8+Math.sin(z*.021+x*.004)*.8+Math.sin(x*.045+z*.027)*.35,height=plateau*.55+noise*.16;terrainPositions.setZ(i,height);}terrainGeometry.computeVertexNormals();const ground=add(new THREE.Mesh(terrainGeometry,mats.sand),0,-.16,0);ground.rotation.x=-Math.PI/2;ground.castShadow=false;
-function addPyramidModel(x,z,targetWidth,rotation=0){const model=pyramidAsset.clone(true);fitModel(model,targetWidth);model.position.x+=x;model.position.z+=z;model.rotation.y=rotation;scene.add(model);}
-let pyramidAsset=null;
-loadGLB('./assets/great-pyramid.glb',model=>{pyramidAsset=model;assetStatus.pyramid=true;addPyramidModel(0,-122,230,Math.PI/4);addPyramidModel(-322,218,215,Math.PI/4);addPyramidModel(-588,620,102,Math.PI/4);addPyramidModel(105,-5,18,Math.PI/4);addPyramidModel(145,15,15,Math.PI/4);addPyramidModel(-645,730,18,Math.PI/4);addPyramidModel(-680,760,15,Math.PI/4);},()=>assetError('Gran Pirámide'));
+// Escaneos fotogramétricos independientes de las tres pirámides de Guiza.
+// Transformaciones publicadas por el proyecto Inside Ancient Egypt; unidades finales en metros.
+function placePyramidScan(source,spec){
+ const inner=source.clone(true);
+ const alignment=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(...spec.up).normalize(),new THREE.Vector3(0,1,0));
+ inner.quaternion.copy(alignment);
+ inner.position.copy(new THREE.Vector3(...spec.centre).applyQuaternion(alignment).negate());
+ inner.traverse(node=>{if(!node.isMesh)return;node.castShadow=true;node.receiveShadow=true;const materials=Array.isArray(node.material)?node.material:[node.material];node.material=materials.map(material=>{const copy=material.clone();copy.side=THREE.DoubleSide;copy.metalness=0;copy.roughness=1;copy.clippingPlanes=[new THREE.Plane(new THREE.Vector3(0,1,0),.3),new THREE.Plane(new THREE.Vector3(-1,0,0),spec.at[0]+spec.radius),new THREE.Plane(new THREE.Vector3(1,0,0),-spec.at[0]+spec.radius),new THREE.Plane(new THREE.Vector3(0,0,-1),spec.at[2]+spec.radius),new THREE.Plane(new THREE.Vector3(0,0,1),-spec.at[2]+spec.radius)];copy.clipShadows=true;copy.needsUpdate=true;return copy;});if(!Array.isArray(node.material))node.material=node.material[0];});
+ const turn=new THREE.Group();turn.rotation.y=spec.rotation||0;turn.add(inner);
+ const positioned=new THREE.Group();positioned.scale.setScalar(spec.scale);positioned.position.set(...spec.at);positioned.add(turn);scene.add(positioned);
+}
+const pyramidScans=[
+ {file:'khufu-photogrammetry.glb',name:'Pirámide de Keops',at:[0,0,-122],centre:[2.8575,-1.4538,.4399],up:[-.0305,.9991,.0306],scale:123.23,radius:124,rotation:0,key:'khufu'},
+ {file:'khafre-photogrammetry.glb',name:'Pirámide de Kefrén',at:[-322,0,218],centre:[-1.1176,1.1068,1.5344],up:[-.0389,.9987,.0337],scale:132.36,radius:117,rotation:-.7168,key:'khafre'},
+ {file:'menkaure-photogrammetry.glb',name:'Pirámide de Micerino',at:[-588,0,620],centre:[-26.7574,9.7189,4.8773],up:[.0095,.9999,.0086],scale:1.2869,radius:61,rotation:1.5734,key:'menkaure'}
+];
+for(const spec of pyramidScans)loadGLB('./assets/'+spec.file,model=>{placePyramidScan(model,spec);assetStatus[spec.key]=true;},()=>assetError(spec.name));
 // Escaneo fotogramétrico de la Esfinge, servido desde el propio sitio.
 loadGLB('./assets/great-sphinx.glb',model=>{fitModel(model,73);model.position.x+=300;model.position.z+=308;model.rotation.y=Math.PI;scene.add(model);assetStatus.sphinx=true;},()=>assetError('Esfinge'));
 // Modelos arqueológicos adicionales, descargados y servidos localmente.
@@ -163,8 +178,9 @@ const destinations={
  abu:{name:'Templo de Abu Simbel',position:[-1450,2,-610],look:[-1450,14,-500],place:'ABU SIMBEL · NUBIA'}
 };
 function travelToDestination(id){const d=destinations[id];if(!d)return;currentDestination=id;camera.rotation.order='YXZ';camera.position.set(...d.position);camera.lookAt(...d.look);$('#place').textContent=d.place;$('#destination-panel').classList.add('hidden');$('#destination-select').value=id;$('#objective').textContent='Has viajado a '+d.name+'. Explora el entorno y acércate al monumento.';}
-$('#destination-go').addEventListener('click',()=>travelToDestination($('#destination-select').value));
+$('#destination-go').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();travelToDestination($('#destination-select').value);});
 $('#destinations').addEventListener('click',()=>$('#destination-panel').classList.toggle('hidden'));
+document.addEventListener('pointerdown',e=>{if($('#destination-panel').classList.contains('hidden'))return;if(!$('#destination-panel').contains(e.target)&&!$('#destinations').contains(e.target))$('#destination-panel').classList.add('hidden');});
 
 function updateEra(){activeEra=$('#era').value;$('#period').textContent=eraNames[activeEra];if(activeMode==='guided')$('#objective').textContent=eraNotes[activeEra];}
 function updateMode(){activeMode=$('#mode').value;const messages={explore:'Explora a tu ritmo. Acércate a la Esfinge y a las pirámides para observar sus detalles.',guided:eraNotes[activeEra],adventure:'Misión: encuentra los tres hitos de la meseta — la Gran Pirámide, la Esfinge y el templo.'};$('#objective').textContent=messages[activeMode];}
@@ -174,7 +190,7 @@ $('#menu').addEventListener('click',()=>{$('#welcome').classList.remove('hidden'
 $('#help').addEventListener('click',()=>$('#controls').classList.toggle('hidden'));
 renderer.domElement.addEventListener('click',()=>{if($('#welcome').classList.contains('hidden')&&innerWidth>700&&!pointer.isLocked&&!renderer.xr.isPresenting)pointer.lock();});
 pointer.addEventListener('lock',()=>$('#controls').classList.add('hidden'));
-const vrButton=VRButton.createButton(renderer);vrButton.classList.add('glass','vr-native');vrButton.textContent='◈ ENTRAR EN VR';$('#vr').replaceWith(vrButton);
+const vrButton=VRButton.createButton(renderer);vrButton.classList.add('glass','vr-native');vrButton.textContent='VR';$('#vr').replaceWith(vrButton);
 const keys={};window.addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();});window.addEventListener('keyup',e=>keys[e.code]=false);window.addEventListener('blur',()=>Object.keys(keys).forEach(k=>keys[k]=false));
 const touchMove={forward:false,back:false,left:false,right:false};
 // Evita que Android abra el menú contextual al mantener pulsados los controles táctiles.
